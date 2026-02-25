@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Visite SSCT – CSE</title>
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue:   #1a5f9e;
+      --blue-l: #e8f1f9;
+      --green:  #198754;
+      --red:    #dc3545;
+      --orange: #fd7e14;
+      --gray:   #6c757d;
+      --bg:     #f4f6f9;
+      --white:  #ffffff;
+      --border: #dee2e6;
+      --radius: 8px;
+      --shadow: 0 2px 8px rgba(0,0,0,.10);
+    }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--bg); color: #212529; font-size: 14px; }
+
+    /* ── Header ── */
+    header {
+      background: var(--blue);
+      color: #fff;
+      padding: 0 24px;
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 6px rgba(0,0,0,.3);
+      min-height: 58px;
+    }
+    header h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: .5px; }
+    header .subtitle { font-size: .78rem; opacity: .85; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: none; border-radius: var(--radius); cursor: pointer; font-size: .82rem; font-weight: 600; transition: filter .15s, transform .1s; text-decoration: none; }
+    .btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+    .btn-white  { background: #fff; color: var(--blue); }
+    .btn-green  { background: var(--green); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-gray   { background: var(--gray);  color: #fff; }
+    .btn-danger { background: var(--red);   color: #fff; }
+    .btn-blue   { background: var(--blue);  color: #fff; }
+
+    /* ── Nav tabs ── */
+    nav.tabs {
+      background: #fff;
+      display: flex;
+      overflow-x: auto;
+      border-bottom: 2px solid var(--blue);
+      padding: 0 16px;
+      gap: 2px;
+      position: sticky; top: 58px; z-index: 99;
+      box-shadow: 0 1px 4px rgba(0,0,0,.08);
+    }
+    nav.tabs button {
+      background: none; border: none; cursor: pointer;
+      padding: 12px 14px; font-size: .8rem; font-weight: 600;
+      color: var(--gray); white-space: nowrap; border-bottom: 3px solid transparent;
+      margin-bottom: -2px; transition: color .15s, border-color .15s;
+    }
+    nav.tabs button:hover  { color: var(--blue); }
+    nav.tabs button.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+    /* ── Progress bar ── */
+    .progress-bar-wrap {
+      background: var(--blue-l); height: 5px; width: 100%;
+      position: sticky; top: calc(58px + 45px); z-index: 98;
+    }
+    .progress-bar-fill { height: 100%; background: var(--green); transition: width .4s; }
+
+    /* ── Layout ── */
+    main { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+    section.tab-content { display: none; }
+    section.tab-content.active { display: block; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--white); border-radius: var(--radius);
+      box-shadow: var(--shadow); margin-bottom: 20px; overflow: hidden;
+    }
+    .card-header {
+      background: var(--blue); color: #fff;
+      padding: 12px 18px; font-size: .92rem; font-weight: 700;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .card-header .icon { font-size: 1.1rem; }
+    .card-body { padding: 18px; }
+
+    /* ── Meta form ── */
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width:600px) { .form-grid { grid-template-columns: 1fr; } }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: .78rem; font-weight: 700; color: var(--gray); text-transform: uppercase; letter-spacing: .4px; }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px;
+      font-size: .88rem; background: #fafbfc; transition: border-color .15s;
+      font-family: inherit;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus { outline: none; border-color: var(--blue); background: #fff; }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+    .full-width { grid-column: 1 / -1; }
+
+    /* ── Checklist table ── */
+    .checklist { width: 100%; border-collapse: collapse; }
+    .checklist thead tr { background: #f0f4f8; }
+    .checklist th { padding: 9px 10px; font-size: .78rem; text-transform: uppercase; color: var(--gray); font-weight: 700; text-align: left; border-bottom: 2px solid var(--border); }
+    .checklist th.center { text-align: center; }
+    .checklist td { padding: 9px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+    .checklist tr:last-child td { border-bottom: none; }
+    .checklist tr:hover td { background: #f9fbfd; }
+    .checklist .item-label { font-size: .87rem; }
+    .checklist .item-label .num { color: var(--blue); font-weight: 700; margin-right: 4px; }
+
+    /* Radio toggle buttons */
+    .radio-group { display: flex; gap: 4px; justify-content: center; flex-wrap: nowrap; }
+    .radio-group label {
+      cursor: pointer; padding: 4px 9px; border-radius: 20px; font-size: .75rem; font-weight: 700;
+      border: 1.5px solid var(--border); color: var(--gray); transition: background .12s, color .12s, border-color .12s;
+      white-space: nowrap; user-select: none;
+    }
+    .radio-group input[type=radio] { display: none; }
+    .radio-group input[value="C"]:checked + label  { background: var(--green); border-color: var(--green); color: #fff; }
+    .radio-group input[value="NC"]:checked + label { background: var(--red);   border-color: var(--red);   color: #fff; }
+    .radio-group input[value="NA"]:checked + label { background: var(--gray);  border-color: var(--gray);  color: #fff; }
+
+    .obs-input {
+      border: 1px solid var(--border); border-radius: 5px; padding: 5px 8px;
+      font-size: .8rem; width: 100%; min-width: 140px; background: #fafbfc;
+      font-family: inherit;
+    }
+    .obs-input:focus { outline: none; border-color: var(--blue); }
+
+    /* ── Score badges ── */
+    .stats-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; }
+    @media (max-width:500px) { .stats-row { grid-template-columns: repeat(2,1fr); } }
+    .stat-card { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px 12px; text-align: center; }
+    .stat-card .stat-val { font-size: 2rem; font-weight: 800; }
+    .stat-card .stat-lbl { font-size: .75rem; color: var(--gray); text-transform: uppercase; font-weight: 600; margin-top: 2px; }
+    .color-green  { color: var(--green); }
+    .color-red    { color: var(--red); }
+    .color-orange { color: var(--orange); }
+    .color-blue   { color: var(--blue); }
+
+    /* gauge */
+    .gauge-wrap { display: flex; justify-content: center; margin: 10px 0 20px; }
+    .gauge-circle {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: conic-gradient(var(--green) 0% var(--pct, 0%), #e9ecef var(--pct, 0%) 100%);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 0 10px #fff inset;
+    }
+    .gauge-circle span { font-size: 1.4rem; font-weight: 800; color: #333; }
+
+    /* non-conformities list */
+    .nc-list { list-style: none; padding: 0; }
+    .nc-list li {
+      padding: 10px 14px; border-radius: 6px; margin-bottom: 8px;
+      background: #fff3f4; border-left: 4px solid var(--red);
+      font-size: .85rem;
+    }
+    .nc-list li .nc-cat { font-weight: 700; color: var(--red); display: block; font-size: .75rem; text-transform: uppercase; margin-bottom: 2px; }
+
+    /* ── Action plan table ── */
+    .action-table { width: 100%; border-collapse: collapse; font-size: .84rem; }
+    .action-table th { background: #f0f4f8; padding: 9px 10px; font-size: .75rem; text-transform: uppercase; color: var(--gray); font-weight: 700; border-bottom: 2px solid var(--border); }
+    .action-table td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+    .action-table input, .action-table select, .action-table textarea {
+      width: 100%; border: 1px solid var(--border); border-radius: 5px; padding: 5px 7px; font-size: .8rem; font-family: inherit;
+    }
+    .action-table input:focus, .action-table select:focus { outline: none; border-color: var(--blue); }
+    .btn-sm { padding: 4px 10px; font-size: .78rem; }
+    .priority-haute  { color: var(--red);    font-weight: 700; }
+    .priority-moyen  { color: var(--orange); font-weight: 700; }
+    .priority-faible { color: var(--green);  font-weight: 700; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--green); color: #fff;
+      padding: 12px 20px; border-radius: var(--radius); font-weight: 600; font-size: .88rem;
+      opacity: 0; transform: translateY(20px); transition: opacity .3s, transform .3s; z-index: 999;
+      box-shadow: 0 4px 12px rgba(0,0,0,.2);
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    /* ── Print styles ── */
+    @media print {
+      header, nav.tabs, .progress-bar-wrap, .header-actions, .no-print { display: none !important; }
+      section.tab-content { display: block !important; }
+      body { background: #fff; font-size: 12px; }
+      .card { box-shadow: none; border: 1px solid #ccc; page-break-inside: avoid; }
+      .card-header { background: #1a5f9e !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      main { padding: 0; max-width: 100%; }
+      .btn { display: none; }
+      .print-title { display: block !important; }
+    }
+    .print-title { display: none; text-align: center; font-size: 1.4rem; font-weight: 700; margin-bottom: 16px; color: var(--blue); }
+
+    /* misc */
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: .72rem; font-weight: 700;
+    }
+    .badge-success { background: #d1f0e0; color: var(--green); }
+    .badge-danger  { background: #fde0e3; color: var(--red); }
+    .badge-warning { background: #fef3e0; color: var(--orange); }
+    .badge-secondary { background: #e9ecef; color: var(--gray); }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 16px; }
+    .mb-2 { margin-bottom: 8px; }
+    .text-muted { color: var(--gray); font-size: .8rem; }
+    .d-flex { display: flex; }
+    .justify-between { justify-content: space-between; }
+    .align-center { align-items: center; }
+    .gap-2 { gap: 8px; }
+    hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .section-intro { color: var(--gray); font-size: .83rem; margin-bottom: 16px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<!-- ════════════ HEADER ════════════ -->
+<header>
+  <div>
+    <h1>🛡️ Visite d'inspection SSCT – CSE</h1>
+    <div class="subtitle">Santé · Sécurité · Conditions de Travail</div>
+  </div>
+  <div class="header-actions no-print">
+    <button class="btn btn-white" onclick="saveData()">💾 Sauvegarder</button>
+    <button class="btn btn-green" onclick="printReport()">🖨️ Imprimer</button>
+    <button class="btn btn-orange" onclick="exportJSON()">📤 Exporter</button>
+    <button class="btn btn-gray" onclick="importJSON()">📥 Importer</button>
+    <button class="btn btn-danger btn-sm" onclick="resetData()">🗑️ Réinitialiser</button>
+    <input type="file" id="importFile" accept=".json" style="display:none" onchange="loadJSON(event)" />
+  </div>
+</header>
+
+<!-- ════════════ TABS ════════════ -->
+<nav class="tabs no-print" id="tabNav">
+  <button class="active" data-tab="tab-info">📋 Informations</button>
+  <button data-tab="tab-1">🏢 Locaux</button>
+  <button data-tab="tab-2">⚙️ Équipements</button>
+  <button data-tab="tab-3">🏋️ Manutention</button>
+  <button data-tab="tab-4">🧪 Risques chimiques</button>
+  <button data-tab="tab-5">🔥 Incendie</button>
+  <button data-tab="tab-6">🦺 EPI</button>
+  <button data-tab="tab-7">📢 Formation</button>
+  <button data-tab="tab-8">📊 Synthèse</button>
+  <button data-tab="tab-9">📋 Plan d'actions</button>
+</nav>
+
+<div class="progress-bar-wrap no-print">
+  <div class="progress-bar-fill" id="progressBar" style="width:0%"></div>
+</div>
+
+<!-- ════════════ MAIN ════════════ -->
+<main>
+
+<!-- ── PRINT TITLE ── -->
+<div class="print-title" id="printTitle">Rapport de visite d'inspection SSCT – CSE</div>
+
+<!-- ══════════════════════════════════════════
+     TAB 0 – INFORMATIONS GÉNÉRALES
+══════════════════════════════════════════ -->
+<section class="tab-content active" id="tab-info">
+  <div class="card">
+    <div class="card-header"><span class="icon">📋</span> Informations générales de la visite</div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Date de la visite</label>
+          <input type="date" id="visitDate" />
+        </div>
+        <div class="form-group">
+          <label>Heure de début</label>
+          <input type="time" id="visitTimeStart" />
+        </div>
+        <div class="form-group">
+          <label>Heure de fin</label>
+          <input type="time" id="visitTimeEnd" />
+        </div>
+        <div class="form-group">
+          <label>Établissement / Site</label>
+          <input type="text" id="siteName" placeholder="Ex : Site de Lyon – Bâtiment A" />
+        </div>
+        <div class="form-group">
+          <label>Service / Unité visité(e)</label>
+          <input type="text" id="serviceUnit" placeholder="Ex : Production, Logistique…" />
+        </div>
+        <div class="form-group">
+          <label>Adresse</label>
+          <input type="text" id="siteAddress" placeholder="Adresse du site" />
+        </div>
+        <div class="form-group full-width">
+          <label>Membres du CSE présents (SSCT)</label>
+          <textarea id="cseMembers" placeholder="Prénom Nom – Fonction CSE&#10;Prénom Nom – Secrétaire SSCT"></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label>Représentants de l'employeur présents</label>
+          <textarea id="employerRep" placeholder="Prénom Nom – Directeur de site&#10;Prénom Nom – Responsable HSE"></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label>Objet / Périmètre de la visite</label>
+          <textarea id="visitScope" placeholder="Décrivez le périmètre inspecté : zones, activités, thèmes particuliers…"></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label>Contexte particulier (AT récents, alertes, projets de travaux…)</label>
+          <textarea id="visitContext" placeholder="Optionnel : accidents récents, signalements, travaux en cours…"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><span class="icon">📊</span> Avancement de l'inspection</div>
+    <div class="card-body">
+      <p class="section-intro">Complétez chaque onglet de la grille d'inspection. La synthèse se génère automatiquement.</p>
+      <div class="stats-row" id="infoStats">
+        <div class="stat-card"><div class="stat-val color-blue" id="infoTotal">0</div><div class="stat-lbl">Items total</div></div>
+        <div class="stat-card"><div class="stat-val color-green" id="infoC">0</div><div class="stat-lbl">Conformes</div></div>
+        <div class="stat-card"><div class="stat-val color-red" id="infoNC">0</div><div class="stat-lbl">Non conformes</div></div>
+        <div class="stat-card"><div class="stat-val color-orange" id="infoScore">–</div><div class="stat-lbl">Taux conformité</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     TAB 1 – LOCAUX & VOIES DE CIRCULATION
+══════════════════════════════════════════ -->
+<section class="tab-content" id="tab-1">
+  <div class="card">
+    <div class="card-header"><span class="icon">🏢</span> 1 – Locaux et voies de circulation</div>
+    <div class="card-body">
+      <p class="section-intro">Évaluer l'état général des locaux, des surfaces de travail, des voies de passage et des installations sanitaires.</p>
+      <div id="checklist-1"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 2 – ÉQUIPEMENTS -->
+<section class="tab-content" id="tab-2">
+  <div class="card">
+    <div class="card-header"><span class="icon">⚙️</span> 2 – Équipements de travail et machines</div>
+    <div class="card-body">
+      <p class="section-intro">Vérifier la conformité, l'entretien et la sécurité des équipements et machines utilisés.</p>
+      <div id="checklist-2"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 3 – MANUTENTION -->
+<section class="tab-content" id="tab-3">
+  <div class="card">
+    <div class="card-header"><span class="icon">🏋️</span> 3 – Manutention, ergonomie et postes de travail</div>
+    <div class="card-body">
+      <p class="section-intro">Évaluer les risques liés à la manutention manuelle, les postures et l'adaptation des postes.</p>
+      <div id="checklist-3"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 4 – RISQUES CHIMIQUES -->
+<section class="tab-content" id="tab-4">
+  <div class="card">
+    <div class="card-header"><span class="icon">🧪</span> 4 – Risques chimiques et biologiques</div>
+    <div class="card-body">
+      <p class="section-intro">Contrôler la gestion des produits dangereux, les fiches de données de sécurité et la ventilation.</p>
+      <div id="checklist-4"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 5 – INCENDIE -->
+<section class="tab-content" id="tab-5">
+  <div class="card">
+    <div class="card-header"><span class="icon">🔥</span> 5 – Incendie, évacuation et premiers secours</div>
+    <div class="card-body">
+      <p class="section-intro">Vérifier les dispositifs de lutte contre l'incendie, les consignes d'évacuation et les équipements de premiers secours.</p>
+      <div id="checklist-5"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 6 – EPI -->
+<section class="tab-content" id="tab-6">
+  <div class="card">
+    <div class="card-header"><span class="icon">🦺</span> 6 – Équipements de Protection Individuelle (EPI)</div>
+    <div class="card-body">
+      <p class="section-intro">Vérifier la disponibilité, l'adéquation, l'état et l'utilisation effective des EPI.</p>
+      <div id="checklist-6"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TAB 7 – FORMATION -->
+<section class="tab-content" id="tab-7">
+  <div class="card">
+    <div class="card-header"><span class="icon">📢</span> 7 – Formation, affichage et prévention</div>
+    <div class="card-body">
+      <p class="section-intro">Contrôler les obligations d'affichage, la mise à jour du document unique et les actions de formation sécurité.</p>
+      <div id="checklist-7"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     TAB 8 – SYNTHÈSE
+══════════════════════════════════════════ -->
+<section class="tab-content" id="tab-8">
+
+  <div class="print-title">Synthèse de l'inspection SSCT</div>
+
+  <!-- Score global -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📊</span> Résultat global de l'inspection</div>
+    <div class="card-body">
+      <div class="gauge-wrap">
+        <div class="gauge-circle" id="gaugeCircle">
+          <span id="gaugeVal">–</span>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-val color-blue"  id="sTotal">0</div><div class="stat-lbl">Items évalués</div></div>
+        <div class="stat-card"><div class="stat-val color-green" id="sC">0</div><div class="stat-lbl">Conformes</div></div>
+        <div class="stat-card"><div class="stat-val color-red"   id="sNC">0</div><div class="stat-lbl">Non conformes</div></div>
+        <div class="stat-card"><div class="stat-val color-gray"  id="sNA">0</div><div class="stat-lbl">Non applicables</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Score par catégorie -->
+  <div class="card">
+    <div class="card-header"><span class="icon">📋</span> Score par catégorie</div>
+    <div class="card-body" id="catScores"></div>
+  </div>
+
+  <!-- Non-conformités -->
+  <div class="card">
+    <div class="card-header"><span class="icon">⚠️</span> Liste des non-conformités identifiées</div>
+    <div class="card-body">
+      <ul class="nc-list" id="ncList"><li style="color:var(--gray)">Aucune non-conformité détectée.</li></ul>
+    </div>
+  </div>
+
+  <!-- Points positifs -->
+  <div class="card">
+    <div class="card-header"><span class="icon">✅</span> Points positifs / bonnes pratiques observés</div>
+    <div class="card-body">
+      <div class="form-group">
+        <textarea id="positivePoints" rows="5" placeholder="Notez ici les points positifs observés lors de la visite…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommandations -->
+  <div class="card">
+    <div class="card-header"><span class="icon">💡</span> Recommandations générales</div>
+    <div class="card-body">
+      <div class="form-group">
+        <textarea id="recommendations" rows="6" placeholder="Recommandations et observations globales à destination de l'employeur…"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Signatures -->
+  <div class="card">
+    <div class="card-header"><span class="icon">✍️</span> Signatures</div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Signature – Secrétaire SSCT</label>
+          <input type="text" id="sigCSE" placeholder="Nom, Prénom" />
+          <div style="border-bottom:2px solid #333; margin-top:40px;"></div>
+          <div class="text-muted mt-2">Signature</div>
+        </div>
+        <div class="form-group">
+          <label>Signature – Représentant Employeur</label>
+          <input type="text" id="sigEmployer" placeholder="Nom, Prénom" />
+          <div style="border-bottom:2px solid #333; margin-top:40px;"></div>
+          <div class="text-muted mt-2">Signature</div>
+        </div>
+        <div class="form-group full-width">
+          <label>Date de validation du rapport</label>
+          <input type="date" id="reportDate" />
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════════
+     TAB 9 – PLAN D'ACTIONS
+══════════════════════════════════════════ -->
+<section class="tab-content" id="tab-9">
+  <div class="card">
+    <div class="card-header"><span class="icon">📋</span> Plan d'actions correctives</div>
+    <div class="card-body">
+      <p class="section-intro">Définissez les actions correctives à engager, les responsables et les délais. Les non-conformités peuvent être importées automatiquement.</p>
+      <button class="btn btn-blue mb-2 no-print" onclick="importNCToActions()">⬇️ Importer les non-conformités</button>
+      <button class="btn btn-green mb-2 no-print" onclick="addAction()">➕ Ajouter une action</button>
+      <table class="action-table" id="actionTable">
+        <thead>
+          <tr>
+            <th style="width:40px">#</th>
+            <th style="width:200px">Problème identifié</th>
+            <th style="width:80px">Priorité</th>
+            <th style="width:160px">Action corrective</th>
+            <th style="width:120px">Responsable</th>
+            <th style="width:90px">Échéance</th>
+            <th style="width:80px">Statut</th>
+            <th style="width:40px" class="no-print"></th>
+          </tr>
+        </thead>
+        <tbody id="actionTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ── TOAST ── -->
+<div id="toast">✅ Données sauvegardées</div>
+
+<!-- ════════════════════════════════════════════════════════════
+     JAVASCRIPT
+════════════════════════════════════════════════════════════ -->
+<script>
+/* ─── Checklist data ─── */
+const CATEGORIES = [
+  {
+    id: 1, label: "Locaux et voies de circulation",
+    items: [
+      "Sol en bon état (absence de fissures, trous, déformations)",
+      "Voies de circulation clairement délimitées et dégagées",
+      "Éclairage suffisant et en bon état de fonctionnement",
+      "Température des locaux adaptée (réglementation respectée)",
+      "Ventilation et aération correctes des locaux",
+      "Propreté générale des locaux (absence de déchets, désordre)",
+      "Sanitaires en bon état, propres et en nombre suffisant",
+      "Locaux de restauration / pause disponibles et conformes",
+      "Vestiaires adaptés aux effectifs et mixité",
+      "Hauteur sous plafond suffisante pour les activités",
+      "Absence de nuisances thermiques excessives (chaud / froid)",
+      "Passages et dégagements conformes (largeur ≥ 80 cm)"
+    ]
+  },
+  {
+    id: 2, label: "Équipements de travail et machines",
+    items: [
+      "Machines munies de protecteurs et dispositifs de sécurité",
+      "Dispositifs d'arrêt d'urgence accessibles et fonctionnels",
+      "Vérifications générales périodiques (VGP) à jour",
+      "Registre de maintenance tenu et accessible",
+      "Équipements électriques conformes et câbles en bon état",
+      "Outillage adapté aux tâches et en bon état",
+      "Signalétique de danger apposée sur les équipements",
+      "Consignes d'utilisation affichées aux postes",
+      "Habilitations / autorisations de conduite délivrées",
+      "Zones de danger balisées et délimitées"
+    ]
+  },
+  {
+    id: 3, label: "Manutention, ergonomie et postes de travail",
+    items: [
+      "Aides à la manutention disponibles et utilisées (chariots, transpalettes…)",
+      "Poids maximum des charges respecté (25 kg hommes / 15 kg femmes recommandés)",
+      "Postes de travail réglables en hauteur / adaptés aux utilisateurs",
+      "Postures correctes possibles : absence de torsions, porte-à-faux",
+      "Écrans de visualisation : distances, inclinaison, luminosité conformes",
+      "Repose-poignets et accessoires ergonomiques disponibles",
+      "Pauses régulières organisées pour les travaux répétitifs",
+      "Espace de travail suffisant autour des postes (≥ 10 m² par personne)",
+      "Absence de vibrations excessives (machines, véhicules)",
+      "Bruit : niveau d'exposition maîtrisé (< 80 dB(A) sans protection)"
+    ]
+  },
+  {
+    id: 4, label: "Risques chimiques et biologiques",
+    items: [
+      "Fiches de données de sécurité (FDS) disponibles et à jour",
+      "Produits chimiques correctement étiquetés (pictogrammes CLP)",
+      "Stockage sécurisé des produits dangereux (armoires, rétention)",
+      "Incompatibilités chimiques respectées lors du stockage",
+      "Ventilation adaptée aux zones d'utilisation des produits",
+      "Équipements de protection chimique disponibles aux postes",
+      "Inventaire des produits chimiques réalisé et tenu à jour",
+      "Substitution des produits dangereux étudiée",
+      "Procédures de nettoyage des déversements affichées",
+      "Déchets chimiques collectés et éliminés conformément"
+    ]
+  },
+  {
+    id: 5, label: "Incendie, évacuation et premiers secours",
+    items: [
+      "Extincteurs en nombre suffisant, vérifiés (< 1 an) et accessibles",
+      "Issues de secours dégagées, signalées et ouvrables de l'intérieur",
+      "Plan d'évacuation affiché à chaque niveau / zone",
+      "Exercice d'évacuation réalisé au moins 1 fois/an",
+      "Système d'alarme incendie fonctionnel et testé",
+      "Trousse de premiers secours disponible et complète",
+      "Sauveteur Secouriste du Travail (SST) présent et recyclé",
+      "Consignes incendie affichées (numéros d'urgence inclus)",
+      "Zones de rassemblement connues du personnel",
+      "Sprinklers / détecteurs automatiques vérifiés (si présents)",
+      "Portes coupe-feu en état de fonctionnement",
+      "Cheminements de secours balisés (éclairage de sécurité)"
+    ]
+  },
+  {
+    id: 6, label: "Équipements de Protection Individuelle",
+    items: [
+      "EPI disponibles en quantité suffisante aux postes concernés",
+      "EPI adaptés aux risques identifiés (analyse des risques réalisée)",
+      "EPI en bon état (absence de détérioration visible)",
+      "EPI correctement utilisés par les opérateurs",
+      "Personnel formé à l'utilisation et l'entretien des EPI",
+      "EPI consommables renouvelés régulièrement",
+      "Casques, harnais vérifiés et dans les délais de validité",
+      "Registre de distribution des EPI tenu à jour"
+    ]
+  },
+  {
+    id: 7, label: "Formation, affichage et prévention",
+    items: [
+      "Document Unique d'Évaluation des Risques (DUER) mis à jour (< 1 an)",
+      "Registre de signalement des dangers (droit d'alerte) disponible",
+      "Affichage réglementaire complet (règlement intérieur, inspection du travail…)",
+      "Formation à la sécurité réalisée pour les nouveaux arrivants",
+      "Habilitations obligatoires à jour (électrique, travail en hauteur…)",
+      "Accueil sécurité des intérimaires et nouveaux embauchés réalisé",
+      "Registre des AT/MP tenu et accessible",
+      "Analyse des accidents du travail réalisée (arbre des causes)",
+      "Plan de prévention établi pour les entreprises extérieures",
+      "Protocole de sécurité pour les chargements/déchargements établi"
+    ]
+  }
+];
+
+/* ─── State ─── */
+let state = {
+  meta: {},
+  checks: {},  // { "1-0": "C", "1-1": "NC", ... }
+  obs: {},     // { "1-0": "text", ... }
+  actions: [], // [ {problem, priority, action, responsible, deadline, status} ]
+  positivePoints: "",
+  recommendations: "",
+  sigCSE: "", sigEmployer: "", reportDate: ""
+};
+
+/* ─── Build checklists ─── */
+function buildChecklists() {
+  CATEGORIES.forEach(cat => {
+    const container = document.getElementById('checklist-' + cat.id);
+    if (!container) return;
+    const table = document.createElement('table');
+    table.className = 'checklist';
+    table.innerHTML = `
+      <thead><tr>
+        <th style="width:42%">Point de contrôle</th>
+        <th class="center" style="width:22%">Évaluation</th>
+        <th style="width:36%">Observations / Preuves</th>
+      </tr></thead>
+      <tbody>${cat.items.map((item, i) => buildRow(cat.id, i, item)).join('')}</tbody>
+    `;
+    container.appendChild(table);
+  });
+}
+
+function buildRow(catId, idx, label) {
+  const key = catId + '-' + idx;
+  return `
+    <tr>
+      <td class="item-label"><span class="num">${idx + 1}.</span>${label}</td>
+      <td>
+        <div class="radio-group">
+          <input type="radio" name="chk-${key}" id="C-${key}" value="C" onchange="onCheck('${key}','C')" />
+          <label for="C-${key}">C</label>
+          <input type="radio" name="chk-${key}" id="NC-${key}" value="NC" onchange="onCheck('${key}','NC')" />
+          <label for="NC-${key}">NC</label>
+          <input type="radio" name="chk-${key}" id="NA-${key}" value="NA" onchange="onCheck('${key}','NA')" />
+          <label for="NA-${key}">NA</label>
+        </div>
+      </td>
+      <td><input class="obs-input" type="text" placeholder="Observation…" id="obs-${key}" oninput="onObs('${key}',this.value)" /></td>
+    </tr>`;
+}
+
+/* ─── Event handlers ─── */
+function onCheck(key, val) {
+  state.checks[key] = val;
+  updateStats();
+  autoSave();
+}
+function onObs(key, val) {
+  state.obs[key] = val;
+  autoSave();
+}
+
+/* ─── Stats ─── */
+function computeStats() {
+  let total = 0, C = 0, NC = 0, NA = 0;
+  CATEGORIES.forEach(cat => {
+    cat.items.forEach((_, i) => {
+      const v = state.checks[cat.id + '-' + i];
+      if (v) { total++; if (v === 'C') C++; else if (v === 'NC') NC++; else NA++; }
+    });
+  });
+  const assessed = C + NC;
+  const pct = assessed > 0 ? Math.round(C / assessed * 100) : null;
+  return { total, C, NC, NA, pct, assessed };
+}
+
+function updateStats() {
+  const s = computeStats();
+  // info tab
+  document.getElementById('infoTotal').textContent = s.total;
+  document.getElementById('infoC').textContent     = s.C;
+  document.getElementById('infoNC').textContent    = s.NC;
+  document.getElementById('infoScore').textContent = s.pct !== null ? s.pct + '%' : '–';
+  // progress bar
+  const totalItems = CATEGORIES.reduce((a,c) => a + c.items.length, 0);
+  document.getElementById('progressBar').style.width = Math.round(s.total / totalItems * 100) + '%';
+}
+
+function updateSynthesis() {
+  const s = computeStats();
+  document.getElementById('sTotal').textContent = s.total;
+  document.getElementById('sC').textContent     = s.C;
+  document.getElementById('sNC').textContent    = s.NC;
+  document.getElementById('sNA').textContent    = s.NA;
+
+  // Gauge
+  const pct = s.pct !== null ? s.pct : 0;
+  const gaugeEl = document.getElementById('gaugeCircle');
+  const color = pct >= 80 ? 'var(--green)' : pct >= 50 ? 'var(--orange)' : 'var(--red)';
+  gaugeEl.style.background = `conic-gradient(${color} 0% ${pct}%, #e9ecef ${pct}% 100%)`;
+  document.getElementById('gaugeVal').textContent = s.pct !== null ? s.pct + '%' : '–';
+
+  // Category scores
+  const catEl = document.getElementById('catScores');
+  catEl.innerHTML = CATEGORIES.map(cat => {
+    let cC=0, cNC=0, cNA=0;
+    cat.items.forEach((_, i) => {
+      const v = state.checks[cat.id + '-' + i];
+      if (v === 'C') cC++; else if (v === 'NC') cNC++; else if (v === 'NA') cNA++;
+    });
+    const assessed = cC + cNC;
+    const p = assessed > 0 ? Math.round(cC/assessed*100) : null;
+    const color = p === null ? '#e9ecef' : p >= 80 ? 'var(--green)' : p >= 50 ? 'var(--orange)' : 'var(--red)';
+    return `
+      <div style="margin-bottom:12px">
+        <div class="d-flex justify-between align-center mb-2">
+          <span style="font-weight:600;font-size:.85rem">${cat.label}</span>
+          <span style="font-weight:700;color:${color}">${p !== null ? p + '%' : 'Non évalué'}</span>
+        </div>
+        <div style="background:#e9ecef;border-radius:10px;height:8px">
+          <div style="background:${color};width:${p||0}%;height:8px;border-radius:10px;transition:width .4s"></div>
+        </div>
+        <div class="text-muted mt-2">${cC} conformes · ${cNC} non conformes · ${cNA} NA</div>
+      </div>`;
+  }).join('');
+
+  // NC list
+  const ncList = document.getElementById('ncList');
+  const ncs = [];
+  CATEGORIES.forEach(cat => {
+    cat.items.forEach((item, i) => {
+      const key = cat.id + '-' + i;
+      if (state.checks[key] === 'NC') {
+        ncs.push({ cat: cat.label, item, obs: state.obs[key] || '' });
+      }
+    });
+  });
+  if (ncs.length === 0) {
+    ncList.innerHTML = '<li style="color:var(--gray)">Aucune non-conformité détectée.</li>';
+  } else {
+    ncList.innerHTML = ncs.map(nc => `
+      <li>
+        <span class="nc-cat">${nc.cat}</span>
+        ${nc.item}
+        ${nc.obs ? `<div class="text-muted mt-2">↳ ${nc.obs}</div>` : ''}
+      </li>`).join('');
+  }
+}
+
+/* ─── Tab navigation ─── */
+function initTabs() {
+  document.querySelectorAll('#tabNav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#tabNav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('section.tab-content').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'tab-8') updateSynthesis();
+    });
+  });
+}
+
+/* ─── Meta fields ─── */
+const META_FIELDS = ['visitDate','visitTimeStart','visitTimeEnd','siteName','serviceUnit',
+  'siteAddress','cseMembers','employerRep','visitScope','visitContext',
+  'positivePoints','recommendations','sigCSE','sigEmployer','reportDate'];
+function bindMeta() {
+  META_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener('input', () => { state.meta[id] = el.value; autoSave(); });
+  });
+}
+function fillMeta() {
+  META_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el && state.meta[id] !== undefined) el.value = state.meta[id];
+  });
+}
+
+/* ─── Action plan ─── */
+function renderActions() {
+  const tbody = document.getElementById('actionTbody');
+  tbody.innerHTML = state.actions.map((a, i) => `
+    <tr>
+      <td style="text-align:center;font-weight:700">${i+1}</td>
+      <td><textarea rows="2" onchange="updateAction(${i},'problem',this.value)">${a.problem||''}</textarea></td>
+      <td>
+        <select onchange="updateAction(${i},'priority',this.value)">
+          <option value="haute"  ${a.priority==='haute' ?'selected':''}>🔴 Haute</option>
+          <option value="moyen"  ${a.priority==='moyen' ?'selected':''}>🟠 Moyen</option>
+          <option value="faible" ${a.priority==='faible'?'selected':''}>🟢 Faible</option>
+        </select>
+      </td>
+      <td><textarea rows="2" onchange="updateAction(${i},'action',this.value)">${a.action||''}</textarea></td>
+      <td><input type="text" value="${a.responsible||''}" placeholder="Nom / service" onchange="updateAction(${i},'responsible',this.value)" /></td>
+      <td><input type="date" value="${a.deadline||''}" onchange="updateAction(${i},'deadline',this.value)" /></td>
+      <td>
+        <select onchange="updateAction(${i},'status',this.value)">
+          <option value="a_faire"     ${a.status==='a_faire'    ?'selected':''}>A faire</option>
+          <option value="en_cours"    ${a.status==='en_cours'   ?'selected':''}>En cours</option>
+          <option value="termine"     ${a.status==='termine'    ?'selected':''}>Terminé</option>
+          <option value="reporte"     ${a.status==='reporte'    ?'selected':''}>Reporté</option>
+        </select>
+      </td>
+      <td class="no-print"><button class="btn btn-danger btn-sm" onclick="removeAction(${i})">✕</button></td>
+    </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--gray);padding:20px">Aucune action définie. Cliquez sur ➕ Ajouter ou importez les non-conformités.</td></tr>';
+}
+
+function addAction(data = {}) {
+  state.actions.push({ problem:'', priority:'haute', action:'', responsible:'', deadline:'', status:'a_faire', ...data });
+  renderActions();
+  autoSave();
+}
+function updateAction(i, field, val) {
+  state.actions[i][field] = val;
+  autoSave();
+}
+function removeAction(i) {
+  state.actions.splice(i, 1);
+  renderActions();
+  autoSave();
+}
+function importNCToActions() {
+  const ncs = [];
+  CATEGORIES.forEach(cat => {
+    cat.items.forEach((item, idx) => {
+      const key = cat.id + '-' + idx;
+      if (state.checks[key] === 'NC') {
+        const obs = state.obs[key] || '';
+        ncs.push({ problem: `[${cat.label}] ${item}${obs ? ' – ' + obs : ''}`, priority: 'haute' });
+      }
+    });
+  });
+  if (ncs.length === 0) { showToast('❌ Aucune non-conformité à importer', true); return; }
+  ncs.forEach(n => addAction(n));
+  showToast(`✅ ${ncs.length} non-conformité(s) importée(s)`);
+}
+
+/* ─── Persistence ─── */
+function collectMeta() {
+  META_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) state.meta[id] = el.value;
+  });
+}
+function saveData() {
+  collectMeta();
+  localStorage.setItem('ssct_inspection', JSON.stringify(state));
+  showToast('💾 Données sauvegardées');
+}
+let autoSaveTimer;
+function autoSave() {
+  clearTimeout(autoSaveTimer);
+  autoSaveTimer = setTimeout(() => { collectMeta(); localStorage.setItem('ssct_inspection', JSON.stringify(state)); }, 1500);
+}
+function loadData() {
+  const raw = localStorage.getItem('ssct_inspection');
+  if (!raw) { initDefaults(); return; }
+  try {
+    state = JSON.parse(raw);
+    fillMeta();
+    restoreChecks();
+    renderActions();
+    updateStats();
+  } catch(e) { initDefaults(); }
+}
+function initDefaults() {
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('visitDate').value = today;
+  document.getElementById('reportDate').value = today;
+  state.meta['visitDate'] = today;
+  state.meta['reportDate'] = today;
+}
+function restoreChecks() {
+  Object.entries(state.checks).forEach(([key, val]) => {
+    const radio = document.getElementById(val + '-' + key);
+    if (radio) radio.checked = true;
+  });
+  Object.entries(state.obs).forEach(([key, val]) => {
+    const inp = document.getElementById('obs-' + key);
+    if (inp) inp.value = val;
+  });
+}
+
+/* ─── Export / Import ─── */
+function exportJSON() {
+  collectMeta();
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const site = (state.meta.siteName || 'ssct').replace(/\s+/g,'-');
+  const date = (state.meta.visitDate || new Date().toISOString().split('T')[0]);
+  a.download = `inspection-ssct_${site}_${date}.json`;
+  a.click();
+}
+function importJSON() { document.getElementById('importFile').click(); }
+function loadJSON(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      state = JSON.parse(ev.target.result);
+      fillMeta();
+      restoreChecks();
+      renderActions();
+      updateStats();
+      showToast('📥 Fichier importé avec succès');
+    } catch { showToast('❌ Fichier invalide', true); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+}
+
+/* ─── Print ─── */
+function printReport() {
+  updateSynthesis();
+  document.querySelectorAll('section.tab-content').forEach(s => s.classList.add('active'));
+  const site = state.meta.siteName || '';
+  const date = state.meta.visitDate || '';
+  document.getElementById('printTitle').textContent =
+    `Rapport de visite d'inspection SSCT – CSE${site ? ' · ' + site : ''}${date ? ' · ' + date : ''}`;
+  window.print();
+}
+
+/* ─── Reset ─── */
+function resetData() {
+  if (!confirm('Réinitialiser toutes les données ? Cette action est irréversible.')) return;
+  localStorage.removeItem('ssct_inspection');
+  location.reload();
+}
+
+/* ─── Toast ─── */
+function showToast(msg, isError = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError ? 'var(--red)' : 'var(--green)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+/* ─── Init ─── */
+buildChecklists();
+initTabs();
+bindMeta();
+loadData();
+</script>
+</body>
+</html>
